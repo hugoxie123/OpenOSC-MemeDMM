@@ -1,0 +1,28 @@
+# Compiled firmware & release binaries (distributed via GitHub Releases, never committed to Git)
+*.OSC
+*.osc
+*.ZTK
+*.ztk
+*.bin
+*.elf
+*.hex
+*.zip
+*.tar.gz
+
+# Build & toolchain caches
+build/
+.pio/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated font bitmaps (regenerate locally with scripts/build_v4_fonts.py)
+src/ui/fonts/*.c
+
+# OS & editor junk
+.DS_Store
+._*
+Thumbs.db
+*.swp
+.vscode/
+.idea/

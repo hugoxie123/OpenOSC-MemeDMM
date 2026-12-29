@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenOSC-MemeDMM V4 — Interactive 320×240 Multimeter Simulator (ZT-706S / ZT-703S)</title>
+<meta name="description" content="Interactive browser simulator for OpenOSC-MemeDMM V4 (8-Meme Edition) custom firmware on ZOYI ZT-706S and ZT-703S multimeters. EN & CN live preview.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0b0f17;
+    --card: #121826;
+    --card-2: #182133;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #253147;
+    --accent: #38bdf8;
+    --accent-fg: #082f49;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .page-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+  .hero-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .brand-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .brand-title p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .nav-btn:hover {
+    background: var(--card-2);
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .nav-btn.primary {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  .nav-btn.primary:hover { background: #0369a1; }
+  .sim-panel {
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .pill-ok {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #34d399;
+  }
+  .pill-warn {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 10px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: #0e1420;
+    border: 1px solid var(--border);
+  }
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+  .seg-btn:hover {
+    background: var(--card-2);
+    color: #ffffff;
+  }
+  .seg-btn.active {
+    background: #38bdf8;
+    color: #082f49;
+  }
+  .sub-toggle {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .sub-toggle.visible { display: inline-flex; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 356px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .sub-toggle { margin-left: 0; }
+  }
+  .device-shell {
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #1b2029, #101319);
+    border: 1px solid #2e3746;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    width: 100%;
+    max-width: 356px;
+    margin: 0 auto;
+  }
+  .device-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    color: #9ca3af;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    font-family: var(--mono);
+  }
+  .device-brand strong {
+    color: #ef4444;
+    font-weight: 800;
+  }
+  .lcd-frame {
+    width: 100%;
+    aspect-ratio: 320 / 240;
+    max-width: 320px;
+    margin: 0 auto;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #0a0c10;
+    border: 2px solid #040507;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--sans);
+    user-select: none;
+  }
+  .lcd-top {
+    height: 24px;
+    background: #12161d;
+    border-bottom: 1px solid #252b36;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7px;
+    color: #cbd5e1;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+  .lcd-top .badge-mode { color: #38bdf8; }
+  .lcd-top .badge-auto {
+    background: #1e293b;
+    color: #fbbf24;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9px;
+  }
+  .lcd-body {
+    flex: 1;
+    padding: 4px;
+    display: flex;
+    background: #0a0c10;
+    min-height: 0;
+  }
+  .meme-card {
+    flex: 1;
+    border-radius: 10px;
+    border: 2px solid #22c55e;
+    background: #0d1f16;
+    color: #ecfdf5;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  @keyframes flashHV {
+    0%, 49% { background: #3b0707; border-color: #ef4444; box-shadow: inset 0 0 0 2px #ef4444; }
+    50%, 100% { background: #362604; border-color: #facc15; box-shadow: inset 0 0 0 2px #facc15; }
+  }
+  @keyframes flashAmber {
+    0%, 49% { background: #3b0d0d; border-color: #f97316; }
+    50%, 100% { background: #2b1a06; border-color: #ef4444; }
+  }
+  .meme-card.anim-hv { animation: flashHV 0.84s steps(1, end) infinite; }
+  .meme-card.anim-amber { animation: flashAmber 0.84s steps(1, end) infinite; }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 22px;
+  }
+  .banner-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .bat-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .bat-shell {
+    width: 44px;
+    height: 14px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    padding: 1.5px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .bat-shell::after {
+    content: "";
+    position: absolute;
+    right: -4px;
+    top: 3px;
+    width: 2.5px;
+    height: 5px;
+    border-radius: 0 1px 1px 0;
+    background: currentColor;
+  }
+  .bat-fill {
+    height: 100%;
+    border-radius: 1px;
+    background: currentColor;
+    transition: width 0.2s ease;
+  }
+  .card-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2px 0;
+  }
+  .card-headline {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    white-space: pre-line;
+  }
+  .card-headline.is-en {
+    font-size: 24px;
+    letter-spacing: 0.01em;
+  }
+  .card-headline.is-long { font-size: 22px; }
+  .card-headline.is-pro {
+    font-size: 38px;
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+    color: #38bdf8;
+  }
+  .card-sub {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.94;
+    line-height: 1.25;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 20px;
+    gap: 6px;
+    font-size: 9.5px;
+    font-family: var(--mono);
+  }
+  .foot-hint { opacity: 0.78; font-weight: 600; }
+  .live-chip {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    white-space: nowrap;
+  }
+  .live-chip.forced {
+    background: #000000;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 0 1px #ef4444;
+  }
+  .lcd-bottom {
+    height: 24px;
+    background: #12161d;
+    border-top: 1px solid #252b36;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+  .fkey-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #94a3b8;
+    background: #1b222c;
+  }
+  .fkey-cell.active { background: #2563eb; color: #ffffff; }
+  .keypad-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .hw-btn {
+    border: 1px solid #374151;
+    background: #1f242c;
+    color: #e5e7eb;
+    border-radius: 6px;
+    padding: 6px 0;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--mono);
+    transition: transform 0.08s ease, background 0.12s ease;
+  }
+  .hw-btn:hover { background: #374151; }
+  .hw-btn:active { transform: translateY(1px); }
+  .keypad-caption {
+    margin-top: 7px;
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 520px) {
+    .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .preset-btn {
+    text-align: left;
+    border: 1px solid var(--border);
+    background: #0e1420;
+    color: var(--fg);
+    border-radius: 9px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .preset-btn:hover {
+    background: var(--card-2);
+    border-color: #475569;
+  }
+  .preset-btn.selected {
+    border-color: #38bdf8;
+    background: #0c2740;
+    color: #ffffff;
+  }
+  .preset-btn .p-idx {
+    font-size: 10px;
+    font-weight: 700;
+    color: #7dd3fc;
+    font-family: var(--mono);
+  }
+  .preset-btn .p-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .preset-btn .p-tag {
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .preset-btn.selected .p-tag { color: #bae6fd; }
+  .detail-box {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0e1420;
+    padding: 12px 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .detail-row {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 10px;
+    font-size: 12.5px;
+    align-items: baseline;
+  }
+  .detail-label {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .detail-val { color: var(--fg); }
+  .detail-val code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--card-2);
+    color: #7dd3fc;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .metrics-strip {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .metric-item {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #0e1420;
+    border: 1px solid var(--border);
+  }
+  .metric-k { font-size: 10.5px; color: var(--muted); }
+  .metric-v {
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 2px;
+    color: #f8fafc;
+    font-family: var(--mono);
+  }
+  .footer-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <header class="hero-nav">
+    <div class="brand-title">
+      <h1 id="page-h1">OpenOSC-MemeDMM V4 — Interactive 320×240 Simulator</h1>
+      <p id="page-sub">100% deterministic comment-section 8-meme edition for ZOYI ZT-706S &amp; ZT-703S · Built on OpenOSC (GPL-3.0)</p>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-btn primary" href="https://github.com/hugoxie123/OpenOSC-MemeDMM/releases/tag/v4.0.0" target="_blank" rel="noopener">Download V4 Latest</a>
+      <a class="nav-btn" href="https://github.com/hugoxie123/OpenOSC-MemeDMM/releases/tag/v3.0.0" target="_blank" rel="noopener">Classic V3 Release</a>
+      <a class="nav-btn" href="https://github.com/hugoxie123/OpenOSC-MemeDMM" target="_blank" rel="noopener">GitHub Repo</a>
+    </nav>
+  </header>
+
+  <main class="sim-panel">
+    <div class="top-row">
+      <div class="status-pills">
+        <span class="pill pill-ok" id="pill-ci">246 Host C++ Assertions &amp; Dual CRC32 PASS</span>
+        <span class="pill pill-warn" id="pill-hw">V4: 0 Physical Flashes Yet · Bench Reports Welcome</span>
+      </div>
+      <div class="seg-group" role="group" aria-label="Target Model">
+        <button class="seg-btn active" id="model-706" type="button">ZT-706S</button>
+        <button class="seg-btn" id="model-703" type="button">ZT-703S</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="seg-group" role="group" aria-label="Language">
+        <button class="seg-btn active" id="lang-en" type="button">English EN</button>
+        <button class="seg-btn" id="lang-cn" type="button">中文 CN</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="Display Mode">
+        <button class="seg-btn active" id="mode-0" type="button">Mode 0 · Rich + Live</button>
+        <button class="seg-btn" id="mode-1" type="button">Mode 1 · Pure Meme (▲)</button>
+        <button class="seg-btn" id="mode-2" type="button">Mode 2 · Pro DMM (▼)</button>
+      </div>
+      <div class="sub-toggle" id="polarity-wrap">
+        <div class="seg-group" role="group" aria-label="Polarity">
+          <button class="seg-btn active" id="pol-pos" type="button">Normal +4.12V</button>
+          <button class="seg-btn" id="pol-neg" type="button">Reversed -4.12V</button>
+        </div>
+      </div>
+      <div class="sub-toggle" id="mains-wrap">
+        <div class="seg-group" role="group" aria-label="Just Right Path">
+          <button class="seg-btn active" id="just-5v" type="button">5V USB Safe Bench</button>
+          <button class="seg-btn" id="just-220v" type="button">220V AC HV Strobe</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <div class="device-shell">
+          <div class="device-brand">
+            <span><strong>ZOYI</strong> <span id="dev-model">ZT-706S</span> · 320×240</span>
+            <span id="dev-ver">V4-EN · F1</span>
+          </div>
+          <div class="lcd-frame">
+            <div class="lcd-top">
+              <span class="badge-mode" id="lcd-range">DCV</span>
+              <span class="badge-auto" id="lcd-auto">AUTO</span>
+              <span id="lcd-mode-tag">M0</span>
+            </div>
+            <div class="lcd-body">
+              <div class="meme-card" id="meme-card">
+                <div class="card-header">
+                  <span class="banner-tag" id="card-banner">DCV · IDLE</span>
+                  <span class="bat-wrap" id="bat-wrap">
+                    <span id="bat-pct">0%</span>
+                    <span class="bat-shell"><span class="bat-fill" id="bat-fill" style="width:4%"></span></span>
+                  </span>
+                </div>
+                <div class="card-center">
+                  <div class="card-headline is-en" id="card-headline">CLOCKING OUT!</div>
+                  <div class="card-sub" id="card-sub">Shift is over. Probes refuse OT!</div>
+                </div>
+                <div class="card-footer">
+                  <span class="foot-hint" id="card-hint">▲ Pure · ▼ Pro DMM</span>
+                  <span class="live-chip" id="live-chip">LIVE: 0.000 V DC</span>
+                </div>
+              </div>
+            </div>
+            <div class="lcd-bottom">
+              <div class="fkey-cell active" id="fk-1">F1 V</div>
+              <div class="fkey-cell" id="fk-2">F2 Ω/B</div>
+              <div class="fkey-cell" id="fk-3">F3 10A</div>
+              <div class="fkey-cell" id="fk-4">F4 mA</div>
+            </div>
+          </div>
+          <div class="keypad-row">
+            <button class="hw-btn" id="btn-f1" type="button">F1</button>
+            <button class="hw-btn" id="btn-f2" type="button">F2</button>
+            <button class="hw-btn" id="btn-f3" type="button">F3</button>
+            <button class="hw-btn" id="btn-f4" type="button">F4</button>
+            <button class="hw-btn" id="btn-up" type="button">▲</button>
+            <button class="hw-btn" id="btn-dn" type="button">▼</button>
+          </div>
+          <div class="keypad-caption" id="keypad-caption">Click simulated hardware keys or pick any meme card →</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preset-grid" id="preset-grid"></div>
+        <div class="detail-box">
+          <div class="detail-row">
+            <div class="detail-label" id="lbl-thresh">Threshold</div>
+            <div class="detail-val"><code id="det-thresh"></code></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label" id="lbl-prop">Bench Setup</div>
+            <div class="detail-val" id="det-prop"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label" id="lbl-note">Visual / Theme</div>
+            <div class="detail-val" id="det-note"></div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label" id="lbl-safe">Safety Rule</div>
+            <div class="detail-val" id="det-safe"></div>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-item">
+            <div class="metric-k" id="mk-en">ZT-706S EN-F1</div>
+            <div class="metric-v" id="mv-en">1,467,024 B</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-k" id="mk-cn">ZT-706S CN-F1</div>
+            <div class="metric-v" id="mv-cn">1,524,440 B</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-k" id="mk-f1">F1 Voltage Cycle</div>
+            <div class="metric-v" id="mv-f1">DCV→ACV→VFC</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-k" id="mk-glyph">Glyphs / Overflow</div>
+            <div class="metric-v">0 miss / 0 px</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-note">
+    <span id="foot-left">Safety Notice: Hazardous readings (&ge;36V, &ge;5A, &ge;400mA, OL) always force high-contrast white LIVE: readout even in Mode 1.</span>
+    <span><a href="https://github.com/bve/OpenOSC" target="_blank" rel="noopener">Upstream bve/OpenOSC (GPL-3.0)</a> · <a href="https://github.com/hugoxie123/ZOYI-Lab" target="_blank" rel="noopener">ZOYI-Lab</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var presets = [
+    {
+      id: "m1", idx: "#1", range: "DCV", fkey: 1,
+      btnEN: "CLOCKING OUT!", btnCN: "该下班了", tagEN: "Idle DCV", tagCN: "开机空载",
+      en: { head: "CLOCKING OUT!", sub: "Shift is over. Probes refuse OT!", banner: "DCV · IDLE" },
+      cn: { head: "该下班了", sub: "工时已满，表笔拒绝加班！", banner: "DCV · 空载待机" },
+      proVal: "0.000", proUnit: "V DC", live: "0.000 V DC",
+      bg: "#0b2419", fg: "#d1fae5", border: "#16a34a", banBg: "#166534", banFg: "#ecfdf5",
+      batPct: 0, batText: "0%", anim: "", forceLive: false, autoLabel: "AUTO",
+      thresh: "DCV && |V| < 0.15 V",
+      propEN: "Default DCV mode on boot with open test leads.",
+      propCN: "开机默认 DCV 档，表笔悬空不碰任何物体。",
+      noteEN: "Green idle mood card with 0% battery bar.",
+      noteCN: "经典绿色情绪卡片 + 0% 电量条。",
+      safeEN: "Safe low-voltage idle state. Mode 1 hides the corner value for a clean meme screen.",
+      safeCN: "安全低压待机状态，Mode 1 可隐藏右下角读数还原纯梗效果。"
+    },
+    {
+      id: "m2", idx: "#2", range: "DCV", fkey: 1,
+      btnEN: "TAKE A GUESS", btnCN: "你猜", tagEN: "1.5V AA Cell", tagCN: "1.5V 干电池",
+      en: { head: "TAKE A GUESS", sub: "Auto-guessing... peek the corner", banner: "V DC · Auto" },
+      cn: { head: "你猜", sub: "Auto 自动装傻中…角落偷看真值", banner: "V DC · Auto" },
+      proVal: "1.518", proUnit: "V DC", live: "1.518 V DC",
+      bg: "#261d05", fg: "#fef3c7", border: "#f59e0b", banBg: "#b45309", banFg: "#fffbeb",
+      batPct: 24, batText: "AUTO", anim: "", forceLive: false, autoLabel: "V DC · Auto",
+      thresh: "DCV && 0.15 V <= |V| < 3.50 V",
+      propEN: "Probe a standard 1.5V AA/AAA battery or a depleted Li-ion cell in DCV mode.",
+      propCN: "DCV 档直接测一节 1.5V 五号干电池或亏电锂电池。",
+      noteEN: "Warm amber card with V DC · Auto badge.",
+      noteCN: "琥珀黄卡片 + 顶部 V DC · Auto 徽标。",
+      safeEN: "Safe low voltage. Press ▲ for Mode 1 to hide the corner reading.",
+      safeCN: "安全低压；按 ▲ 切 Mode 1 隐藏角落真值。"
+    },
+    {
+      id: "m3", idx: "#3", range: "DCV", fkey: 1,
+      btnEN: "WON'T KILL YA", btnCN: "电不死人", tagEN: "18650 / Polarity", tagCN: "18650 / 反接彩蛋",
+      en: { head: "WON'T KILL YA", sub: "Under 36V safe zone. Probably!", banner: "SAFE < 36V DC" },
+      cn: { head: "电不死人", sub: "36V安全线内，放心大胆摸！", banner: "安全低压 · <36V" },
+      enNeg: { head: "WON'T KILL YA", sub: "PROBES BACKWARDS! (-)", banner: "REVERSED (-)" },
+      cnNeg: { head: "电不死人", sub: "表笔捅反啦！(-)", banner: "安全低压 · 反接" },
+      proVal: "4.120", proUnit: "V DC", live: "4.120 V DC",
+      proValNeg: "-4.120", liveNeg: "-4.120 V DC",
+      bg: "#092117", fg: "#dcfce7", border: "#22c55e", banBg: "#15803d", banFg: "#f0fdf4",
+      batPct: 86, batText: "86%", anim: "", forceLive: false, autoLabel: "AUTO",
+      thresh: "DCV 3.50..4.75 V or 5.35..36.0 V (also ACV 1.0..36.0 V)",
+      propEN: "Probe a charged 18650 (~4.1V) or 12V bench rail. Flip red/black leads to trigger the reverse-polarity Easter egg!",
+      propCN: "测满电 18650（约 4.1V）或 12V 电源；刻意反接红黑表笔即可触发反接彩蛋！",
+      noteEN: "Safe-zone green card with live proportional battery gauge. Uses fabs(V) so polarity never breaks the tier.",
+      noteCN: "安全绿卡片 + 比例电池进度条；内部用 fabs(V) 分档，反接不掉档。",
+      safeEN: "Safe under 36V; any reading >= 36V transitions into high-voltage warning with forced white LIVE:.",
+      safeCN: "36V 以下安全区；>=36V 自动切入高压警告并强制白字显示 LIVE:。"
+    },
+    {
+      id: "m4", idx: "#4", range: "DCV / ACV", fkey: 1,
+      btnEN: "JUST RIGHT!", btnCN: "正好", tagEN: "5V USB / Mains", tagCN: "5V USB / 220V",
+      en: { head: "JUST RIGHT!", sub: "5V USB spot on! Solid!", banner: "5V USB · OK" },
+      cn: { head: "正好", sub: "5V刚刚好，稳得一批！", banner: "5V USB · 精准达标" },
+      enMains: { head: "JUST RIGHT!", sub: "220V mains! Hands off!", banner: "[HV] V AC · 220V" },
+      cnMains: { head: "正好", sub: "220V 市电！别乱摸！", banner: "[HV] V AC · 220V" },
+      proVal: "5.040", proUnit: "V DC", live: "5.040 V DC",
+      proValMains: "228.4", proUnitMains: "V AC", liveMains: "228.4 V AC",
+      bg: "#062922", fg: "#ccfbf1", border: "#10b981", banBg: "#047857", banFg: "#ecfdf5",
+      batPct: 100, batText: "5V!", anim: "", forceLive: false, autoLabel: "AUTO",
+      thresh: "DCV 4.75..5.35 V (safe) OR ACV 95..145 / 195..255 / 350..425 V",
+      propEN: "Recommended: probe a safe 5V USB rail on your bench. Optional: switch F1 to ACV for mains (110V/220V/380V).",
+      propCN: "首选桌面 5V USB 电源安全直出；可选 F1 切 ACV 测市电（110V/220V/380V）。",
+      noteEN: "Dual-path trigger: emerald green on 5V USB; 420ms red/yellow HV strobe on live AC mains.",
+      noteCN: "双路触发：5V USB 呈翡翠绿；市电 ACV 触发 420ms 红黄爆闪 + [HV] V AC 徽标。",
+      safeEN: "Live AC mains ALWAYS locks crisp white LIVE: numeric readout even in Mode 1 Pure Meme!",
+      safeCN: "AC 市电模式下即使切到 Mode 1 纯梗模式，仍强制纯白高亮锁死真实 LIVE: 电压值！"
+    },
+    {
+      id: "m5", idx: "#5", range: "OHM (Ω)", fkey: 2,
+      btnEN: "POWER OFF FIRST?!", btnCN: "你断电了吗就测!", tagEN: "Ohms OL", tagCN: "Ω 档开路",
+      en: { head: "POWER OFF\nFIRST?!", sub: "Ohms on live volts = instant boom!", banner: "[ ! ] OHM WARNING" },
+      cn: { head: "你断电了吗就测!", sub: "电阻档带电怼＝当场放烟花！", banner: "[ ! ] 电阻档防爆警告" },
+      proVal: "OL", proUnit: "Ω", live: "OL Ω",
+      bg: "#2b1307", fg: "#ffedd5", border: "#f97316", banBg: "#c2410c", banFg: "#fff7ed",
+      batPct: null, anim: "anim-amber", forceLive: true, autoLabel: "OHM",
+      thresh: "Resistance (Ω) && Open / OL",
+      propEN: "Press F2 to enter Resistance (Ω) mode with open leads.",
+      propCN: "按 F2 切至电阻档（Ω），表笔悬空开路立即触发。",
+      noteEN: "420ms red/amber strobe warning card verified for zero clipping inside 296px width.",
+      noteCN: "420ms 红琥珀闪烁警示卡片，单行实测 250.6px（限宽 296px 零溢出）。",
+      safeEN: "Always verify circuits are de-energized before measuring resistance.",
+      safeCN: "测电阻前务必确认被测电路已彻底断电。"
+    },
+    {
+      id: "m6", idx: "#6", range: "CONT", fkey: 2,
+      btnEN: "GO HOME BRO", btnCN: "回家吧/你修不了", tagEN: "Continuity OL", tagCN: "通断档开路",
+      en: { head: "GO HOME BRO\nYOU CAN'T FIX IT", sub: "Dead open. Pack up your tools!", banner: "[ X ] OPEN LOOP" },
+      cn: { head: "回家吧\n你修不了", sub: "线都断透了，收拾工具撤吧", banner: "[ X ] 断路劝退" },
+      proVal: "OL", proUnit: "Ω", live: "OL (OPEN)",
+      bg: "#240a24", fg: "#fae8ff", border: "#d946ef", banBg: "#86198f", banFg: "#fdf4ff",
+      batPct: null, anim: "", forceLive: true, autoLabel: "BEEP",
+      thresh: "Continuity OL (also Ω >= 100kΩ, Diode OL or 0.00V short)",
+      propEN: "Press F2 again to switch to Continuity (Beeper) mode with open leads.",
+      propCN: "再按一次 F2 切至蜂鸣通断档，表笔悬空开路直接双行劝退。",
+      noteEN: "Vivid magenta 2-line card (EN 282.4×76px, CN 136.0×88px — zero overlap).",
+      noteCN: "霓虹紫双行卡片（CN 136.0×88px / EN 282.4×76px，纵向零重叠）。",
+      safeEN: "OL condition forces the bottom status chip visible for clarity.",
+      safeCN: "OL 开路状态自动保持底部实时状态标签可见。"
+    },
+    {
+      id: "m7", idx: "#7", range: "CONT / Ω", fkey: 2,
+      btnEN: "COPPER: $6/LB!", btnCN: "今日铜价96/kg", tagEN: "Short / Copper", tagCN: "短接 / 紫铜线",
+      en: { head: "COPPER: $6/LB!", sub: "Pure copper! Strip it & cash out!", banner: "BEEP! CONDUCTIVE" },
+      cn: { head: "今日铜价96/kg", sub: "滴——纯紫铜好线！剪去卖废品吧", banner: "BEEP! 导通 · 铜金" },
+      proVal: "0.08", proUnit: "Ω", live: "0.08 Ω · BEEP",
+      bg: "#2a1906", fg: "#fef3c7", border: "#d97706", banBg: "#b45309", banFg: "#fffbeb",
+      batPct: null, anim: "", forceLive: false, autoLabel: "BEEP!",
+      thresh: "Continuity < 50 Ω or Resistance < 10 Ω",
+      propEN: "Touch both probes across bare copper wire (or touch probe tips together) in Continuity mode.",
+      propCN: "通断档下双表笔搭上一段剥皮紫铜线（或直接短接表笔），蜂鸣器长鸣。",
+      noteEN: "Copper-gold card paired with the meter's real hardware continuity beeper.",
+      noteCN: "铜金色卡片 + 万用表真实蜂鸣器“滴”声。",
+      safeEN: "Measure continuity only on unpowered wires and traces.",
+      safeCN: "务必在断电状态下测量导线通断与低阻。"
+    },
+    {
+      id: "m8", idx: "#8", range: "CAP", fkey: 2,
+      btnEN: "BAD CAPACITOR!", btnCN: "电容坏了", tagEN: "Ice-Blue #00A8FF", tagCN: "冰蓝背光",
+      en: { head: "BAD CAPACITOR!", sub: "Golden rule: blame the cap first!", banner: "CAP · ICE BLUE" },
+      cn: { head: "电容坏了", sub: "修板祖传秘诀：遇事不决赖电容！", banner: "CAP · 冰蓝背光" },
+      proVal: "472.6", proUnit: "uF", live: "472.6 uF",
+      bg: "#00A8FF", fg: "#041322", border: "#7dd3fc", banBg: "#026599", banFg: "#e0f2fe",
+      batPct: null, anim: "", forceLive: false, autoLabel: "CAP",
+      thresh: "Capacitance >= 0.3 nF or OL (open leads show POKE A CAP!)",
+      propEN: "Tap F2 twice from Continuity to enter Capacitance mode, then probe a discharged electrolytic cap.",
+      propCN: "从通断档连按两下 F2 切电容档，碰一颗已彻底放电的电解电容。",
+      noteEN: "Switches the entire card to classic Fluke 15B+ ice-blue backlight (#00A8FF) with crisp dark ink (#041322).",
+      noteCN: "全屏瞬切经典冰蓝背光（#00A8FF）+ 深墨色高对比文字（#041322）。",
+      safeEN: "ALWAYS short capacitor leads to fully discharge before probing to protect the meter input!",
+      safeCN: "测电容前必须先短接引脚放完残电，防止击穿万用表输入保护！"
+    },
+    {
+      id: "m9", idx: "BONUS", range: "10A", fkey: 3,
+      btnEN: "WRONG JACK? BOOM!", btnCN: "插错孔就BOOM!", tagEN: "10A Fuse Guard", tagCN: "V3 保留 10A 警报",
+      en: { head: "WRONG JACK?\nBOOM!", sub: "Move red lead to 10A before probing!", banner: "[ ! ] FUSE ALERT" },
+      cn: { head: "插错孔就BOOM!", sub: "红表笔还没换孔呢？保险丝危！", banner: "[ ! ] 10A 档防炸提醒" },
+      proVal: "0.000", proUnit: "A DC", live: "0.000 A",
+      bg: "#3b0707", fg: "#fef08a", border: "#ef4444", banBg: "#dc2626", banFg: "#fef9c3",
+      batPct: null, anim: "anim-hv", forceLive: true, autoLabel: "10A!",
+      thresh: "10A mode && |I| < 0.02 A",
+      propEN: "Press F3 to enter 10A current mode; immediate idle fuse-protection strobe.",
+      propCN: "按 F3 切至 10A 电流档，空载即刻红黄爆闪提醒换孔。",
+      noteEN: "Preserved V3 fuse guard with 420ms red/yellow hazard flash.",
+      noteCN: "保留 V3 经典防炸保险丝 420ms 红黄爆闪警告。",
+      safeEN: "Never probe voltage across a power rail while plugged into 10A! Readings >= 5A force white LIVE:.",
+      safeCN: "严禁表笔插在 10A 孔直接测电压！实测 >=5A（或 mA 档 >=400mA）强制纯白 LIVE:。"
+    }
+  ];
+
+  var state = { lang: "en", model: "706", mode: 0, idx: 0, neg: false, mains: false };
+  var grid = document.getElementById("preset-grid");
+
+  function renderButtons() {
+    var isEN = state.lang === "en";
+    grid.innerHTML = "";
+    presets.forEach(function (p, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "preset-btn" + (i === state.idx ? " selected" : "");
+      var idxLabel = (p.id === "m9" && !isEN) ? "彩蛋" : p.idx;
+      b.innerHTML =
+        '<span class="p-idx">' + idxLabel + " · " + p.range + "</span>" +
+        '<span class="p-name">' + (isEN ? p.btnEN : p.btnCN) + "</span>" +
+        '<span class="p-tag">' + (isEN ? p.tagEN : p.tagCN) + "</span>";
+      b.addEventListener("click", function () {
+        state.idx = i;
+        render();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function render() {
+    var p = presets[state.idx];
+    var isEN = state.lang === "en";
+    var is706 = state.model === "706";
+    var isMains = p.id === "m4" && state.mains;
+    var isNeg = p.id === "m3" && state.neg;
+
+    document.documentElement.lang = isEN ? "en" : "zh-CN";
+    document.getElementById("page-h1").textContent = isEN
+      ? "OpenOSC-MemeDMM V4 — Interactive 320×240 Simulator"
+      : "OpenOSC-MemeDMM V4 — 320×240 在线交互仿真器";
+    document.getElementById("page-sub").textContent = isEN
+      ? "100% deterministic comment-section 8-meme edition for ZOYI ZT-706S & ZT-703S · Built on OpenOSC (GPL-3.0)"
+      : "100% 确定性触发（零随机 RNG）· 适配 ZOYI ZT-706S & ZT-703S · 基于 OpenOSC (GPL-3.0)";
+    document.getElementById("pill-ci").textContent = isEN
+      ? "246 Host C++ Assertions & Dual CRC32 PASS"
+      : "246 项宿主单测 & 双 CRC32/ZTK 校验通过";
+    document.getElementById("pill-hw").textContent = isEN
+      ? "V4: 0 Physical Flashes Yet · Bench Reports Welcome"
+      : "V4 尚无实机首刷 · 欢迎社区实测反馈";
+
+    document.getElementById("mode-0").textContent = isEN ? "Mode 0 · Rich + Live" : "Mode 0 · 彩卡+真值";
+    document.getElementById("mode-1").textContent = isEN ? "Mode 1 · Pure Meme (▲)" : "Mode 1 · 纯梗复刻 (▲)";
+    document.getElementById("mode-2").textContent = isEN ? "Mode 2 · Pro DMM (▼)" : "Mode 2 · 原版专业表 (▼)";
+    document.getElementById("pol-pos").textContent = isEN ? "Normal +4.12V" : "正接 +4.12V";
+    document.getElementById("pol-neg").textContent = isEN ? "Reversed -4.12V" : "反接 -4.12V 彩蛋";
+    document.getElementById("just-5v").textContent = isEN ? "5V USB Safe Bench" : "5V USB 安全桌面版";
+    document.getElementById("just-220v").textContent = isEN ? "220V AC HV Strobe" : "220V 市电红黄爆闪";
+    document.getElementById("keypad-caption").textContent = isEN
+      ? "Click simulated hardware keys or pick any meme card →"
+      : "点击实体按键仿真，或在右侧任选神梗卡片 →";
+
+    document.getElementById("lbl-thresh").textContent = isEN ? "Threshold" : "触发阈值";
+    document.getElementById("lbl-prop").textContent = isEN ? "Bench Setup" : "道具与按键";
+    document.getElementById("lbl-note").textContent = isEN ? "Visual / Theme" : "视觉与主题";
+    document.getElementById("lbl-safe").textContent = isEN ? "Safety Rule" : "安全红线";
+
+    document.getElementById("lang-en").classList.toggle("active", isEN);
+    document.getElementById("lang-cn").classList.toggle("active", !isEN);
+    document.getElementById("model-706").classList.toggle("active", is706);
+    document.getElementById("model-703").classList.toggle("active", !is706);
+    document.getElementById("mode-0").classList.toggle("active", state.mode === 0);
+    document.getElementById("mode-1").classList.toggle("active", state.mode === 1);
+    document.getElementById("mode-2").classList.toggle("active", state.mode === 2);
+
+    document.getElementById("dev-model").textContent = is706 ? "ZT-706S" : "ZT-703S";
+    document.getElementById("dev-ver").textContent = (isEN ? "V4-EN" : "V4-CN") + " · F1";
+    document.getElementById("mk-en").textContent = (is706 ? "ZT-706S" : "ZT-703S") + " EN-F1";
+    document.getElementById("mv-en").textContent = is706 ? "1,467,024 B" : "1,482,676 B";
+    document.getElementById("mk-cn").textContent = (is706 ? "ZT-706S" : "ZT-703S") + " CN-F1";
+    document.getElementById("mv-cn").textContent = is706 ? "1,524,440 B" : "1,540,116 B";
+    document.getElementById("mk-f1").textContent = isEN ? "F1 Voltage Cycle" : "F1 电压档循环";
+    document.getElementById("mv-f1").textContent = is706 ? "DCV→ACV→VFC" : "DCV↔ACV (no VFC)";
+    document.getElementById("mk-glyph").textContent = isEN ? "Glyphs / Overflow" : "字库缺失 / 溢出";
+    document.getElementById("foot-left").textContent = isEN
+      ? "Safety Notice: Hazardous readings (>=36V, >=5A, >=400mA, OL) always force high-contrast white LIVE: readout even in Mode 1."
+      : "安全提醒：凡遇高压（>=36V）、大电流（>=5A / >=400mA）或 OL，即使在 Mode 1 也强制纯白高亮显示真实 LIVE: 读数。";
+
+    document.getElementById("polarity-wrap").classList.toggle("visible", p.id === "m3");
+    document.getElementById("mains-wrap").classList.toggle("visible", p.id === "m4");
+    document.getElementById("pol-pos").classList.toggle("active", !state.neg);
+    document.getElementById("pol-neg").classList.toggle("active", state.neg);
+    document.getElementById("just-5v").classList.toggle("active", !state.mains);
+    document.getElementById("just-220v").classList.toggle("active", state.mains);
+
+    var rangeText = isMains ? "ACV" : (p.id === "m4" ? "DCV" : p.range);
+    document.getElementById("lcd-range").textContent = rangeText;
+    document.getElementById("lcd-auto").textContent = isMains ? "[HV] V AC" : p.autoLabel;
+    document.getElementById("lcd-mode-tag").textContent = "M" + state.mode;
+
+    for (var k = 1; k <= 4; k++) {
+      document.getElementById("fk-" + k).classList.toggle("active", p.fkey === k);
+    }
+
+    var card = document.getElementById("meme-card");
+    var banner = document.getElementById("card-banner");
+    var batWrap = document.getElementById("bat-wrap");
+    var headline = document.getElementById("card-headline");
+    var sub = document.getElementById("card-sub");
+    var hint = document.getElementById("card-hint");
+    var chip = document.getElementById("live-chip");
+
+    var copy = isEN ? p.en : p.cn;
+    if (isNeg) copy = isEN ? p.enNeg : p.cnNeg;
+    if (isMains) copy = isEN ? p.enMains : p.cnMains;
+
+    var liveStr = isMains ? p.liveMains : (isNeg ? p.liveNeg : p.live);
+    var forceLive = isMains ? true : p.forceLive;
+
+    card.classList.remove("anim-hv", "anim-amber");
+
+    if (state.mode === 2) {
+      card.style.background = "#0e131b";
+      card.style.borderColor = "#334155";
+      card.style.color = "#e2e8f0";
+      banner.style.display = "inline-block";
+      banner.style.background = "#1e293b";
+      banner.style.color = "#93c5fd";
+      banner.textContent = isEN ? "NORMAL PRO DMM" : "原版专业数字万用表";
+      batWrap.style.display = "none";
+      headline.className = "card-headline is-pro";
+      headline.textContent = isMains ? p.proValMains : (isNeg ? p.proValNeg : p.proVal);
+      sub.style.display = "block";
+      sub.style.color = "#38bdf8";
+      sub.textContent = isMains ? p.proUnitMains : p.proUnit;
+      hint.textContent = isEN ? "Tap ▲/▼ to return" : "按 ▲/▼ 返回梗图模式";
+      chip.style.display = "inline-block";
+      chip.className = "live-chip";
+      chip.textContent = "TRUE RMS";
+    } else {
+      card.style.background = isMains ? "#3b0707" : p.bg;
+      card.style.borderColor = isMains ? "#ef4444" : p.border;
+      card.style.color = isMains ? "#fef08a" : p.fg;
+      var animClass = isMains ? "anim-hv" : p.anim;
+      if (animClass) card.classList.add(animClass);
+
+      banner.style.display = "inline-block";
+      banner.style.background = isMains ? "#dc2626" : p.banBg;
+      banner.style.color = isMains ? "#fef9c3" : p.banFg;
+      banner.textContent = copy.banner;
+
+      if (p.batPct !== null && !isMains && state.mode === 0) {
+        batWrap.style.display = "inline-flex";
+        document.getElementById("bat-pct").textContent = p.batText;
+        document.getElementById("bat-fill").style.width = Math.max(4, p.batPct) + "%";
+      } else {
+        batWrap.style.display = "none";
+      }
+
+      var isLong = copy.head.length >= 8 && copy.head.indexOf("\n") === -1;
+      headline.className = "card-headline" + (isEN ? " is-en" : "") + (isLong ? " is-long" : "");
+      headline.textContent = copy.head;
+
+      if (state.mode === 1) {
+        sub.style.display = isMains || isNeg ? "block" : "none";
+        sub.style.color = isMains ? "#fde047" : p.fg;
+        sub.textContent = copy.sub;
+        hint.textContent = isEN ? "PURE MEME MODE (M1)" : "纯梗复刻 · 隐藏安全真值";
+      } else {
+        sub.style.display = "block";
+        sub.style.color = "";
+        sub.textContent = copy.sub;
+        hint.textContent = isEN ? "▲ Pure · ▼ Pro DMM" : "▲纯梗 · ▼正经万用表";
+      }
+
+      var showLive = state.mode === 0 || forceLive;
+      chip.style.display = showLive ? "inline-block" : "none";
+      chip.className = "live-chip" + (forceLive ? " forced" : "");
+      var lockSuffix = forceLive && state.mode === 1 ? (isEN ? " [LOCKED]" : " [锁死]") : "";
+      chip.textContent = "LIVE: " + liveStr + lockSuffix;
+    }
+
+    document.getElementById("det-thresh").textContent = p.thresh;
+    document.getElementById("det-prop").textContent = isEN ? p.propEN : p.propCN;
+    document.getElementById("det-note").textContent = isEN ? p.noteEN : p.noteCN;
+    document.getElementById("det-safe").textContent = isEN ? p.safeEN : p.safeCN;
+
+    renderButtons();
+  }
+
+  document.getElementById("lang-en").addEventListener("click", function () { state.lang = "en"; render(); });
+  document.getElementById("lang-cn").addEventListener("click", function () { state.lang = "cn"; render(); });
+  document.getElementById("model-706").addEventListener("click", function () { state.model = "706"; render(); });
+  document.getElementById("model-703").addEventListener("click", function () { state.model = "703"; render(); });
+  document.getElementById("mode-0").addEventListener("click", function () { state.mode = 0; render(); });
+  document.getElementById("mode-1").addEventListener("click", function () { state.mode = 1; render(); });
+  document.getElementById("mode-2").addEventListener("click", function () { state.mode = 2; render(); });
+  document.getElementById("pol-pos").addEventListener("click", function () { state.neg = false; render(); });
+  document.getElementById("pol-neg").addEventListener("click", function () { state.neg = true; render(); });
+  document.getElementById("just-5v").addEventListener("click", function () { state.mains = false; render(); });
+  document.getElementById("just-220v").addEventListener("click", function () { state.mains = true; render(); });
+
+  document.getElementById("btn-f1").addEventListener("click", function () {
+    var f1 = [0, 1, 2, 3];
+    var pos = f1.indexOf(state.idx);
+    state.idx = f1[(pos + 1) % f1.length];
+    render();
+  });
+  document.getElementById("btn-f2").addEventListener("click", function () {
+    var f2 = [4, 5, 6, 7];
+    var pos = f2.indexOf(state.idx);
+    state.idx = f2[(pos + 1) % f2.length];
+    render();
+  });
+  document.getElementById("btn-f3").addEventListener("click", function () { state.idx = 8; render(); });
+  document.getElementById("btn-f4").addEventListener("click", function () { state.idx = 1; render(); });
+  document.getElementById("btn-up").addEventListener("click", function () {
+    state.mode = state.mode === 1 ? 0 : 1;
+    render();
+  });
+  document.getElementById("btn-dn").addEventListener("click", function () {
+    state.mode = state.mode === 2 ? 0 : 2;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

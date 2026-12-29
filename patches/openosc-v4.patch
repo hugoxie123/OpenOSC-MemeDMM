@@ -1,0 +1,289 @@
+diff --git a/VERSION b/VERSION
+index 63082344..fb6cd1fd 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-0.24.3
++0.24.3-meme-v4
+diff --git a/include/openosc/application/controller.hpp b/include/openosc/application/controller.hpp
+index 558b4803..0cfac5f9 100644
+--- a/include/openosc/application/controller.hpp
++++ b/include/openosc/application/controller.hpp
+@@ -928,6 +928,7 @@ private:
+     // The high-voltage warning (GitHub #327) on the latest reading, also under HOLD: a change redraws.
+     dmm::VoltageWarningState meterWarning_;
+     bool lastMeterWarning_ = false, lastMeterCurrentLoop_ = false;
++    uint8_t meterMemeMode_ = 0, lastMeterMemeMode_ = 255;
+ #if defined(__arm__) && OPENOSC_BOARD == 703
+     dmm::DiodeTones diodeTones_;
+     uint32_t diodeHoldAt_ = 0;
+diff --git a/include/openosc/ui/fonts.hpp b/include/openosc/ui/fonts.hpp
+index d25cba8e..60fb3178 100644
+--- a/include/openosc/ui/fonts.hpp
++++ b/include/openosc/ui/fonts.hpp
+@@ -6,6 +6,10 @@ LV_FONT_DECLARE(openosc_ui_11c); // IBM Plex Sans 11, condensed (wdth 85): the S
+ LV_FONT_DECLARE(openosc_ui_12);
+ LV_FONT_DECLARE(openosc_ui_14);
+ LV_FONT_DECLARE(openosc_ui_24);
++LV_FONT_DECLARE(openosc_meme_en_36);
++LV_FONT_DECLARE(openosc_meme_en_18);
++LV_FONT_DECLARE(openosc_meme_cn_34);
++LV_FONT_DECLARE(openosc_meme_cn_18);
+ LV_FONT_DECLARE(openosc_icons_12);
+ LV_FONT_DECLARE(openosc_icons_24);
+ LV_FONT_DECLARE(openosc_mono_12);
+diff --git a/include/openosc/ui/screens/meter_context.hpp b/include/openosc/ui/screens/meter_context.hpp
+index a7b54879..5dfe34e3 100644
+--- a/include/openosc/ui/screens/meter_context.hpp
++++ b/include/openosc/ui/screens/meter_context.hpp
+@@ -43,5 +43,6 @@ struct MeterContext {
+     const char *qcLabel = nullptr;
+     const char *qcLimits = nullptr, *qcCounts = nullptr;
+     const char *qcTag = nullptr; // "QC ±5%" or "QC Min-Max": the pill after LIVE / HOLD on every DMM view (ScreenHost::qc).
++    uint8_t memeMode = 0;
+ };
+ } // namespace openosc::ui
+diff --git a/include/openosc/ui/screens/screen_host.hpp b/include/openosc/ui/screens/screen_host.hpp
+index 371d4f2f..2f0d1feb 100644
+--- a/include/openosc/ui/screens/screen_host.hpp
++++ b/include/openosc/ui/screens/screen_host.hpp
+@@ -9,6 +9,7 @@
+ #include "openosc/ui/components/analog_dial.hpp"
+ #include "openosc/ui/components/function_icon.hpp"
+ #include "openosc/ui/components/meter_cards.hpp"
++#include "openosc/ui/components/meme_card.hpp"
+ #include "openosc/ui/components/status_bar_layout.hpp"
+ #include "openosc/ui/components/decode_table.hpp"
+ #include "openosc/ui/components/decode_strip.hpp"
+@@ -81,6 +82,8 @@ public:
+     MeterCards &meterCards() { return meterCards_; }
+     AnalogDial &dial() { return dial_; }
+     lv_obj_t *meterPanel() const { return meterPanel_; } // The DMM body's background, behind every element.
++    MemeCard &memeCard() { return memeCard_; }
++    lv_obj_t *chrome() const { return chrome_; }
+     void chromeBackground(uint32_t color);
+     bool overlayActive() const { return overlay_; }
+     // The protocol decoder's view on the Scope (plan §4.1, §4.2): Split and Decoder only take the
+@@ -133,6 +136,7 @@ private:
+     MeterTrend meterTrend_;
+     FunctionIcon functionIcon_;
+     MeterCards meterCards_;
++    MemeCard memeCard_;
+     AnalogDial dial_;
+     DecodeTable decodeTable_;
+     DecodeStrip decodeStrip_;
+diff --git a/platformio.ini b/platformio.ini
+index 4623cd3e..b3f0e6de 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -123,6 +123,43 @@ build_src_filter =
+     ${env:firmware.build_src_filter}
+     -<generator/output.cpp>
+     -<measurement/dmm/serial_output.cpp>
++    -<ui/fonts/meme_cn_*.c>
++
++[env:zt706s_meme_en]
++extends = env:zt706s_firmware
++custom_openosc_version_suffix = -en
++build_flags = ${env:zt706s_firmware.build_flags} -DOPENOSC_MEME_LANG_EN=1
++build_src_filter =
++    ${env:firmware.build_src_filter}
++    -<generator/output.cpp>
++    -<measurement/dmm/serial_output.cpp>
++    -<ui/fonts/meme_cn_*.c>
++
++[env:zt706s_meme_cn]
++extends = env:zt706s_firmware
++custom_openosc_version_suffix = -cn
++build_flags = ${env:zt706s_firmware.build_flags} -DOPENOSC_MEME_LANG_CN=1
++build_src_filter =
++    ${env:firmware.build_src_filter}
++    -<generator/output.cpp>
++    -<measurement/dmm/serial_output.cpp>
++    -<ui/fonts/meme_en_*.c>
++
++[env:zt703s_meme_en]
++extends = env:firmware
++custom_openosc_version_suffix = -en
++build_flags = ${env:firmware.build_flags} -DOPENOSC_MEME_LANG_EN=1
++build_src_filter =
++    ${env:firmware.build_src_filter}
++    -<ui/fonts/meme_cn_*.c>
++
++[env:zt703s_meme_cn]
++extends = env:firmware
++custom_openosc_version_suffix = -cn
++build_flags = ${env:firmware.build_flags} -DOPENOSC_MEME_LANG_CN=1
++build_src_filter =
++    ${env:firmware.build_src_filter}
++    -<ui/fonts/meme_en_*.c>
+ 
+ ; Opt-in targets for boards fitted with the GD32H737VMT6. Recovery is the reset image.
+ [gd32h737]
+diff --git a/scripts/build.py b/scripts/build.py
+index b7fc2eef..5a053d0d 100644
+--- a/scripts/build.py
++++ b/scripts/build.py
+@@ -132,7 +132,7 @@ if image_kind == "application":
+     env.BoardConfig().update("upload.maximum_size", board.max_payload)
+     env.Append(LINKFLAGS=[f"-Wl,--defsym=__openosc_flash_end=0x{board.flash_end:08X}"])
+     env.Append(LIBS=["m"])
+-    version = (root / "VERSION").read_text().strip()
++    version = (root / "VERSION").read_text().strip() + env.GetProjectOption("custom_openosc_version_suffix", "")
+     env.Append(CPPDEFINES=[("OPENOSC_VERSION", '\\"' + version + '\\"')])
+ 
+     def package_application(source, target, env):
+diff --git a/src/application/data_actions.cpp b/src/application/data_actions.cpp
+index 20f8b6ea..e40637f8 100644
+--- a/src/application/data_actions.cpp
++++ b/src/application/data_actions.cpp
+@@ -372,12 +372,29 @@ void ApplicationController::dataKeys(uint32_t keys, uint32_t now, bool fine, uin
+     beginScopeMenu(); // No panel open (also after MODE, which drops it without closePanel).
+     switch (state_.mode) {
+     case MeasurementMode::Oscilloscope: if (decoderScreen()) decoderKeys(keys, now); else scopeKeys(keys, now, fine, repeated); break;
+-    case MeasurementMode::Multimeter:
++    case MeasurementMode::Multimeter: {
+         // An arrow held through the end of a trend scroll must not cycle the other displays.
+         if (prefs_.meter.display == 2 && data_.meter().hasKeptTrend() && !data_.meter().trendArchive())
+             keys &= ~(repeated & Keypad::Right);
++        const uint32_t freshUpDown = (keys & ~repeated) & (Keypad::Up | Keypad::Down);
++        const bool memeActive = meterMemeMode_ < 2;
++        const bool trend = prefs_.meter.display == 2;
++        const bool manualRange = data_.dmmRanged() && data_.meter().latest().range == dmm::RangeMode::Manual;
++        if (freshUpDown && (memeActive || (!trend && !manualRange))) {
++            const uint8_t step = (freshUpDown & Keypad::Up) ? 1 : 2;
++            meterMemeMode_ = uint8_t((meterMemeMode_ + step) % 3);
++            static constexpr const char *const Labels[3] = {
++                "Meme Mode: Rich + Live",
++                "Meme Mode: Pure Comedy",
++                "Normal Pro DMM",
++            };
++            view_.notify(meterMemeMode_ < 2 ? Tooltip::Done : Tooltip::Usage, Labels[meterMemeMode_], now);
++            keys &= ~(Keypad::Up | Keypad::Down);
++        }
++        if (meterMemeMode_ < 2) keys &= ~(Keypad::Up | Keypad::Down | Keypad::Left | Keypad::Right);
+         if (keys) meterKeys(keys, now);
+         break;
++    }
+     case MeasurementMode::Generator: generatorKeys(keys, now); break;
+     case MeasurementMode::Count: break;
+     }
+diff --git a/src/application/data_display.cpp b/src/application/data_display.cpp
+index 45f6e310..569d3306 100644
+--- a/src/application/data_display.cpp
++++ b/src/application/data_display.cpp
+@@ -401,13 +401,14 @@ void ApplicationController::displayData(uint32_t now) {
+         const bool currentLoop = meter.currentLoop();
+         if (dataRefresh_ || lastMeterSequence_ != reading.sequence || lastMeterGaugeSequence_ != gauge.sequence || lastMeterSelecting_ != selecting ||
+             lastMeterHold_ != meter.holding() || lastMeterStatus_ != status || lastMeterCharge_ != charge || lastMeterWarning_ != warning ||
+-            lastMeterCurrentLoop_ != currentLoop || lastQcVerdict_ != qcVerdict_ || lastQcChecks_ != qcPasses_ + qcFails_) {
++            lastMeterCurrentLoop_ != currentLoop || lastMeterMemeMode_ != meterMemeMode_ || lastQcVerdict_ != qcVerdict_ || lastQcChecks_ != qcPasses_ + qcFails_) {
+             ui::MeterContext context{&meter.statistics(), &meter.history(), &meter.relative(), prefs_.meter.display,
+                                           bool(prefs_.meter.statistics), prefs_.meter.shownFace(), prefs_.meter.shownPalette(),
+                                           &prefs_.meter.shownAppearance(), word, bool(prefs_.meter.bar),
+                                           data_.meterLogger().active() || data_.meterSession().recording(),
+                                           selecting, &meter.charge(), prefs_.meter.barUnit, prefs_.meter.largeReading, meter.trendTime(data_.nowUs()),
+                                           warning, prefs_.meter.voltageWarningColor, &gauge, currentLoop, prefs_.meter.currentLoop, prefs_.meter.f4, meter.trendArchive()};
++            context.memeMode = meterMemeMode_;
+             context.qcActive = qc_.enabled;
+             context.qcVerdict = qcVerdict_;
+             if (qc_.directional && qcVerdict_ != dmm::QcVerdict::None) {
+@@ -426,6 +427,7 @@ void ApplicationController::displayData(uint32_t now) {
+             lastMeterCharge_ = charge;
+             lastMeterWarning_ = warning;
+             lastMeterCurrentLoop_ = currentLoop;
++            lastMeterMemeMode_ = meterMemeMode_;
+         } else if (std::strcmp(word, lastMeterHoldWord_))
+             view_.multimeterStatus(reading, meter.holding(), status, meter.relative().matches(reading), word);
+         std::snprintf(lastMeterHoldWord_, sizeof lastMeterHoldWord_, "%s", word);
+diff --git a/src/ui/screens/meter_screen.cpp b/src/ui/screens/meter_screen.cpp
+index 37665f3c..84a84048 100644
+--- a/src/ui/screens/meter_screen.cpp
++++ b/src/ui/screens/meter_screen.cpp
+@@ -52,6 +52,7 @@ char markOf(dmm::Function function) {
+ }
+ }
+ void MeterScreen::activate(const ApplicationState &) {
++    host_.memeCard().reset();
+     temperatureAxis_.reset();
+     currentLoop_ = false;
+     cards(dmm::Function::Unknown, false, false, ParameterBar::Count, "");
+@@ -346,6 +347,7 @@ void MeterScreen::feed(const dmm::Result &result, DataStatus status, const dmm::
+ }
+ void MeterScreen::fastBar(const dmm::Result &result, DataStatus status, const dmm::RelativeReading *relative, uint32_t now) {
+     if (host_.overlayActive()) return; // Under a menu: neither the bar nor the needle (hidden) is fed.
++    if (host_.memeCard().active()) { host_.memeCard().tick(now); return; }
+     feed(result, status, relative);
+     if (analog_) host_.dial().service(now);
+ }
+@@ -404,6 +406,32 @@ void MeterScreen::update(const dmm::Result &result, bool held, DataStatus status
+     }
+     const bool relative = context.relative && context.relative->matches(result);
+     this->status(result, held, status, relative, context.hold);
++    if (context.memeMode < MemeCard::ModeOff && host_.memeCard().panel()) {
++        const auto function = context.selecting != dmm::Function::Unknown ? context.selecting
++                            : loopActive ? dmm::Function::CurrentLoop : dmm::Functions::identify(result);
++        char text[32];
++        const char *shownUnit = "";
++        MeterText::shown(result, text, sizeof text, shownUnit);
++        const bool vfc = dmm::Functions::vfc(result);
++        static constexpr unsigned groups[] = {0, 1, 2, 3, 3};
++        const auto group = dmm::Functions::group(function);
++        const unsigned focus = function == dmm::Function::Unknown || unsigned(group) >= sizeof groups / sizeof *groups
++                                   ? ParameterBar::Count : groups[unsigned(group)];
++        char value[24];
++        std::snprintf(value, sizeof value, "%s%s", shownUnit ? shownUnit : "", vfc ? " VFC" : "");
++        cards(function, result.kind == dmm::Kind::DiodeWithBeeper, result.currentInput || function == dmm::Function::CurrentLoop, focus, value, context.f4);
++        host_.qc("", 0, 0);
++        const auto &buttonsSpan = analog_ ? analogSpans_[unsigned(AnalogBlock::Buttons)]
++                                          : digitalSpans_[unsigned(DigitalBlock::Buttons)];
++        const int bodyY = buttonsSpan.y <= ScreenLayout::Top ? buttonsSpan.bottom() + 1 : ScreenLayout::Top;
++        const int bodyH = buttonsSpan.y <= ScreenLayout::Top ? ScreenLayout::Bottom - bodyY : buttonsSpan.y - ScreenLayout::Top;
++        host_.memeCard().update(bodyY, bodyH, function, result, status, held, context.memeMode);
++        lv_obj_move_foreground(host_.memeCard().panel());
++        lv_obj_move_foreground(elements.get(ElementId::Parameters));
++        if (auto *chrome = host_.chrome()) lv_obj_move_foreground(chrome);
++        return;
++    }
++    if (host_.memeCard().active()) host_.memeCard().hide();
+     host_.meterSummary().barUnit(context.showBarUnit); // Also over a held or no reading.
+     {   // QC check: the verdict band over the bar's place (digital displays, not the trend).
+         MeterQcBanner::View qc;
+diff --git a/src/ui/screens/screen_host.cpp b/src/ui/screens/screen_host.cpp
+index 0f04bd90..625fe7e7 100644
+--- a/src/ui/screens/screen_host.cpp
++++ b/src/ui/screens/screen_host.cpp
+@@ -117,7 +117,8 @@ void ScreenHost::build(lv_obj_t *parent, const Theme &theme) {
+     lv_obj_set_size(root_, 320, 240);
+     lv_obj_set_scrollable(root_, false);
+     lv_obj_add_event_cb(root_, [](lv_event_t *event) {
+-        static_cast<ScreenHost *>(lv_event_get_user_data(event))->root_ = nullptr;
++        auto *self = static_cast<ScreenHost *>(lv_event_get_user_data(event));
++        self->root_ = nullptr; self->memeCard_.clear();
+     }, LV_EVENT_DELETE, this);
+     meterPanel_ = lv_obj_create(root_); // First: below everything the theme places.
+     lv_obj_remove_style_all(meterPanel_);
+@@ -168,6 +169,7 @@ void ScreenHost::build(lv_obj_t *parent, const Theme &theme) {
+     waveform_.colors(theme);
+     waveform_.configure(theme.plot);
+     waveform_.clear();
++    memeCard_.create(root_);
+ }
+ void ScreenHost::activate(MeasurementMode mode) {
+     mode_ = mode; // First: theme() follows the mode.
+@@ -181,6 +183,7 @@ void ScreenHost::activate(MeasurementMode mode) {
+     scopeFooter_.visible(mode == MeasurementMode::Oscilloscope); // Every preset, Legacy too: six readouts.
+     // The DMM shows these itself (MeterScreen); every other screen has none.
+     lv_obj_set_hidden(meterPanel_, true);
++    memeCard_.hide();
+     functionIcon_.visible(false);
+     dial_.visible(false);
+     generatorSummary_.hide();
+@@ -350,6 +353,7 @@ void ScreenHost::placeGenerator() {
+ void ScreenHost::overlay(bool parameters) {
+     overlay_ = true;
+     lv_obj_set_hidden(meterPanel_, true); // A menu over the DMM: no dial work underneath it.
++    memeCard_.hide();
+     meterSummary_.visible(false); // Its frequency is not on the panel (MeterScreen shows it again).
+     functionIcon_.visible(false);
+     dial_.visible(false);
