@@ -21,11 +21,11 @@ We strictly separate **software/binary verification** from **physical hardware t
 
 | Version & Build | Software / Binary Checks | Physical Hardware Bench Status |
 |---|---|---|
+| **V4 · ZT-706S** (`-F1.OSC`) | Compiled, **246 host C++ assertions PASS** (123 CN + 123 EN), 0 missing glyphs / 0 px overflow, dual CRC32 & ZTK round-trip PASS | **Verified on physical ZT-706S hardware** (flashed & booted!) |
+| **V4 · ZT-703S** (`-F1.OSC`) | Compiled, **246 host C++ assertions PASS**, 0 missing glyphs / 0 px overflow, dual CRC32 & ZTK round-trip PASS | **0 real-hardware flashes yet** — community bench reports welcome via [Issues](https://github.com/hugoxie123/OpenOSC-MemeDMM/issues)! |
 | **V3 · ZT-706S CN** (`-F1.OSC` / `.OSC`) | Compiled, 0 missing glyphs, CRC32 & ZTK round-trip PASS | **Verified on physical ZT-706S bench** |
 | **V3 · ZT-706S EN** (`-F1.OSC` / `.OSC`) | Compiled, 0 missing glyphs, CRC32 & ZTK round-trip PASS | Pending physical bench confirmation |
 | **V3 · ZT-703S CN & EN** (`-F1.OSC` / `.OSC`) | Compiled, 0 missing glyphs, CRC32 & ZTK round-trip PASS | Pending physical bench confirmation |
-| **V4 · ZT-706S CN & EN** (`-F1.OSC` / `.OSC`) | Compiled, **246 host C++ assertions PASS** (123 CN + 123 EN), 0 missing glyphs / 0 px overflow, dual CRC32 & ZTK round-trip PASS | **0 real-hardware flashes yet** — community bench reports welcome via [Issues](https://github.com/hugoxie123/OpenOSC-MemeDMM/issues)! |
-| **V4 · ZT-703S CN & EN** (`-F1.OSC` / `.OSC`) | Compiled, **246 host C++ assertions PASS**, 0 missing glyphs / 0 px overflow, dual CRC32 & ZTK round-trip PASS | **0 real-hardware flashes yet** — community bench reports welcome via [Issues](https://github.com/hugoxie123/OpenOSC-MemeDMM/issues)! |
 
 > **No OEM Stock Binaries**: This repository and its Releases contain **only open-source firmware and open-source OpenOSC Recovery builds** (`OpenOSC-Recovery-ZT706S.ZTK` / `OpenOSC-Recovery-ZT703S.ZTK`). No ZOYI proprietary closed-source stock packages are hosted here.
 
@@ -74,10 +74,10 @@ Prefer the original all-around electrician-roast meter without comment-section m
 
 ## 0-to-1 Flashing Guide (ZT-706S & ZT-703S)
 
-### Why `-F1.OSC` Is Recommended for Everyone
-OpenOSC `v0.24.x` packages firmware inside a 256-byte `OPENOSC2` wrapper around the inner `OPENOSC1` image. Older **OpenOSC `v0.22.4` Recovery** only recognizes `OPENOSC1` and shows *"Invalid image header"* on `.OSC` (`OPENOSC2`) files.
-- **`*-F1.OSC` (`OPENOSC1` format — Recommended Universal)**: Outer 256-byte shell cleanly stripped and independently verified (header CRC32 + payload CRC32 + vector table). **Works on BOTH legacy `v0.22.4` Recovery AND new `v0.24.x` Recovery!**
-- **`*.OSC` (`OPENOSC2` format)**: Standard format for `v0.24.x` Recovery.
+### Why `v4.0.0` Distributes ONLY Universal `-F1.OSC` (`OPENOSC1`)
+OpenOSC `v0.24.x` normally wraps firmware inside an extra 256-byte `OPENOSC2` container around the inner `OPENOSC1` image. Older **OpenOSC `v0.22.4` Recovery** only recognizes `OPENOSC1` and throws *"Invalid image header"* if you accidentally pick an `OPENOSC2` `.OSC` file.
+- **`*-F1.OSC` (`OPENOSC1` format — Universal & Only Format in `v4.0.0`)**: Outer 256-byte wrapper cleanly stripped and verified (header CRC32 + payload CRC32 + vector table). **Works identically on BOTH legacy `v0.22.4` Recovery AND newer `v0.24.x` Recovery**, so `v4.0.0` removes all redundant `OPENOSC2` files to eliminate user mistakes.
+- **macOS Finder Tip (`._*` hidden files)**: Copying files onto the USB drive from macOS Finder can create AppleDouble sidecar files like `._OpenOSC-Meme-V4-EN-ZT706S-F1.OSC`. **Do NOT select any `._*` entry in OpenOSC Recovery** (or run `dot_clean /Volumes/<DRIVE>` before ejecting).
 
 ### Critical Model Isolation Warning
 > [!WARNING]
@@ -161,11 +161,12 @@ python3 /path/to/OpenOSC-MemeDMM/scripts/verify_v4_release.py --openosc-root .
 **OpenOSC-MemeDMM** 是基于开源固件 **[bve/OpenOSC](https://github.com/bve/OpenOSC)**（GNU GPL v3.0，基线提交 `8c4070a9`）二次开发的 **ZT-706S / ZT-703S 搞笑万用表固件**，提供 **V3 经典全能吐槽版** 与 **V4 评论区 8 大神梗版**（中/英双语独立编译，内置子集字库，无需额外字库包）。
 
 - **在线交互预览**：直接点开 [GitHub Pages 交互仿真器](https://hugoxie123.github.io/OpenOSC-MemeDMM/)（支持一键切中文），免刷机体验全部 8 大神梗、冰蓝背光 `#00A8FF`、反接彩蛋与三模式切换。
-- **优先刷 `-F1.OSC`（`OPENOSC1` 通用格式）**：同时兼容旧版 `v0.22.4` 中文 Recovery 与新版 `v0.24.x` Recovery，不报“镜像头无效”，已装 OpenOSC 的机器 5 秒直刷。
+- **`v4.0.0` 仅保留新老通吃的 `-F1.OSC`（`OPENOSC1` 通用格式）**：已清除所有冗余 `OPENOSC2` 包，从源头杜绝旧版 `v0.22.4` 中文 Recovery 误选报“镜像头无效”，同时兼容 `v0.22.4` 与 `v0.24.x` Recovery，已装 OpenOSC 的机器 5 秒直刷。
+- **macOS 用户提醒**：通过 Mac 访达拖文件到万用表 U 盘可能会生成 `._OpenOSC-...` 隐藏垃圾文件；在 Recovery 列表里**切勿选中 `._*` 开头的文件**（弹出前也可用 `dot_clean` 清理）。
 - **5 秒免电脑切换中英文**：在 OpenOSC Recovery（关机按住 `F2` + 电源）中，把同机型的 CN 和 EN 两个 `-F1.OSC` 同时拷入 `/openosc/UPDATE/`；刷完弹窗询问 **`是否删除更新文件？ / DELETE UPDATE FILE?`** 时务必选 **`否 / NO`**，之后随时开机进 Recovery 秒切中英。
 - **严禁混刷**：**ZT-706S** 与 **ZT-703S** 硬件引脚和密钥不同，绝对不可交叉混刷；另注意 **ZT-703S 的 `F1` 键仅在 `DCV ↔ ACV` 间切换（无 `AC V.F.C.`）**。
 - **随时回退原厂**：关机按住 **`F1` + 电源** 进原厂 USB 模式，拷入官方原厂 `.ZTK` 即可恢复出厂固件。
-- **安全与诚实状态声明**：凡遇 `|V| >= 36V`、`10A` 档 `>= 5A`、`mA` 档 `>= 400mA` 或 `OL`，即使在纯梗 Mode 1 也强制纯白高亮显示真实 `LIVE:` 读数；按 `▼` 一键切回 Mode 2 原版专业万用表。当前仅 **V3 ZT-706S CN** 已在实机台架验证，**V4 双机型 CN/EN 与 V3 其余变体均已通过编译、246 项宿主单测与双 CRC32/ZTK 校验，但尚无实机首刷记录**，欢迎实测后在 Issues 反馈！
+- **安全与诚实状态声明**：凡遇 `|V| >= 36V`、`10A` 档 `>= 5A`、`mA` 档 `>= 400mA` 或 `OL`，即使在纯梗 Mode 1 也强制纯白高亮显示真实 `LIVE:` 读数；按 `▼` 一键切回 Mode 2 原版专业万用表。当前 **`V4 ZT-706S`（`-F1.OSC`）与 `V3 ZT-706S CN` 均已实机刷入成功**；**`V4 ZT-703S` 与 `V3 ZT-703S / EN` 均已通过编译、246 项宿主单测与双 CRC32/ZTK 校验，仍待实机首刷反馈**，欢迎在 Issues 汇报实测结果！
 
 ---
 

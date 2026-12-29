@@ -572,8 +572,8 @@
   <main class="sim-panel">
     <div class="top-row">
       <div class="status-pills">
-        <span class="pill pill-ok" id="pill-ci">246 Host C++ Assertions &amp; Dual CRC32 PASS</span>
-        <span class="pill pill-warn" id="pill-hw">V4: 0 Physical Flashes Yet · Bench Reports Welcome</span>
+        <span class="pill pill-ok" id="pill-ci">ZT-706S V4 Hardware Flashed · 246 Tests PASS</span>
+        <span class="pill pill-warn" id="pill-hw">ZT-703S V4: Pending First Bench Flash · Universal -F1.OSC Only</span>
       </div>
       <div class="seg-group" role="group" aria-label="Target Model">
         <button class="seg-btn active" id="model-706" type="button">ZT-706S</button>
@@ -898,11 +898,11 @@
       ? "100% deterministic comment-section 8-meme edition for ZOYI ZT-706S & ZT-703S · Built on OpenOSC (GPL-3.0)"
       : "100% 确定性触发（零随机 RNG）· 适配 ZOYI ZT-706S & ZT-703S · 基于 OpenOSC (GPL-3.0)";
     document.getElementById("pill-ci").textContent = isEN
-      ? "246 Host C++ Assertions & Dual CRC32 PASS"
-      : "246 项宿主单测 & 双 CRC32/ZTK 校验通过";
+      ? "ZT-706S V4 Hardware Flashed · 246 Tests PASS"
+      : "ZT-706S V4 已实机刷入成功 · 246 项单测通过";
     document.getElementById("pill-hw").textContent = isEN
-      ? "V4: 0 Physical Flashes Yet · Bench Reports Welcome"
-      : "V4 尚无实机首刷 · 欢迎社区实测反馈";
+      ? "ZT-703S V4: Pending First Bench Flash · Universal -F1.OSC Only"
+      : "ZT-703S V4 待实机首刷 · 仅保留通用 -F1.OSC";
 
     document.getElementById("mode-0").textContent = isEN ? "Mode 0 · Rich + Live" : "Mode 0 · 彩卡+真值";
     document.getElementById("mode-1").textContent = isEN ? "Mode 1 · Pure Meme (▲)" : "Mode 1 · 纯梗复刻 (▲)";
