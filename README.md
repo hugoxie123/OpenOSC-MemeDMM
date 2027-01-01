@@ -2,7 +2,7 @@
 
 **Funny, sarcastic, electrician-safe custom multimeter firmware (`V3 Classic` + `V4 Comment-Section 8-Meme Edition`) for the ZOYI ZT-706S & ZT-703S handheld scope-multimeters — built on top of [OpenOSC](https://github.com/bve/OpenOSC).**
 
-[**Download Latest Release (`v4.0.0`)**](https://github.com/hugoxie123/OpenOSC-MemeDMM/releases/tag/v4.0.0) · [**Classic Release (`v3.0.0`)**](https://github.com/hugoxie123/OpenOSC-MemeDMM/releases/tag/v3.0.0) · [**Live Interactive Simulator (GitHub Pages)**](https://hugoxie123.github.io/OpenOSC-MemeDMM/) · [**中文说明 (Chinese Section)**](#-中文说明--刷机指南)
+[**Download Latest Release (`v4.0.0`)**](https://github.com/hugoxie123/OpenOSC-MemeDMM/releases/tag/v4.0.0) · [**Classic Release (`v3.0.0`)**](https://github.com/hugoxie123/OpenOSC-MemeDMM/releases/tag/v3.0.0) · [**Live Interactive Simulator (GitHub Pages)**](https://hugoxie123.github.io/OpenOSC-MemeDMM/) · [**All-Series Flasher Portal (17 Models)**](https://hugoxie123.github.io/ZOYI-OneClick-Flasher/) · [**中文说明 (Chinese Section)**](#-中文说明--刷机指南)
 
 ---
 
